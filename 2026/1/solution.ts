@@ -5,19 +5,15 @@ const puzzleInput = fs
   .readFileSync(path.join(__dirname, "input.txt"), "utf-8")
   .split("\n");
 
-function parseInput(data: string[]): [number[], number[], Map<number, number>] {
+function parseInput(data: string[]): number[] {
   const ids = data.map(Number);
-  const idsSorted = Array.from(new Set(ids));
-  const idMap: Map<number, number> = new Map();
+  const idCountMap = new Map<number, number>();
   for (const id of ids) {
-    if (idMap.has(id)) {
-      idMap.set(id, idMap.get(id)! + 1);
-    } else {
-      idMap.set(id, 1);
-    }
+    idCountMap.set(id, (idCountMap.get(id) ?? 0) + 1);
   }
-  idsSorted.sort((a, b) => idMap.get(b)! - idMap.get(a)!);
-  return [ids, idsSorted, idMap];
+  const idsSorted = [...idCountMap.keys()];
+  idsSorted.sort((a, b) => idCountMap.get(b)! - idCountMap.get(a)!);
+  return idsSorted;
 }
 
 function part1(idsSorted: number[]): number {
@@ -25,11 +21,11 @@ function part1(idsSorted: number[]): number {
 }
 
 function part2(idsSorted: number[]): number {
-  const n = idsSorted.length - 1;
-  return idsSorted[n] * idsSorted[n - 1] * idsSorted[n - 2];
+  const n = idsSorted.length;
+  return idsSorted[n - 1] * idsSorted[n - 2] * idsSorted[n - 3];
 }
 
-const [ids, idsSorted, idMap] = parseInput(puzzleInput);
+const idsSorted = parseInput(puzzleInput);
 
 console.log(part1(idsSorted));
 console.log(part2(idsSorted));
