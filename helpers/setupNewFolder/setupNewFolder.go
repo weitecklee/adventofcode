@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 
+	"github.com/joho/godotenv"
 	"golang.org/x/oauth2/clientcredentials"
 )
 
@@ -26,6 +27,10 @@ func main() {
 	var year, day string
 	fmt.Println("Enter year and day (e.g., \"2020 20\"):")
 	fmt.Scanln(&year, &day)
+
+	if err := godotenv.Load(); err != nil {
+		log.Fatal("Error loading .env file")
+	}
 	solutionURL, err := getSolutionURL(year, day)
 	if err != nil {
 		fmt.Printf("Error getting solution URL: %v\n", err)
@@ -46,7 +51,13 @@ func getInput(year, day string) error {
 	sessionCookie := os.Getenv("AOC_SESSION_COOKIE")
 	if sessionCookie == "" {
 		// fmt.Println("Error: AOC_SESSION_COOKIE environment variable not set")
-		return fmt.Errorf("AOC_SESSION_COOKIE environment variable not set")
+		fmt.Println("Error: AOC_SESSION_COOKIE environment variable not set")
+		fmt.Println("Enter value: ")
+		fmt.Scanln(&sessionCookie)
+		if sessionCookie == "" {
+			return fmt.Errorf("AOC_SESSION_COOKIE environment variable not set")
+		}
+		os.Setenv("AOC_SESSION_COOKIE", sessionCookie)
 	}
 
 	url := "https://adventofcode.com/" + year + "/day/" + day + "/input"
@@ -106,12 +117,24 @@ func getSolutionURL(year, day string) (SolutionURL, error) {
 	clientID := os.Getenv("REDDIT_CLIENT_ID")
 	if clientID == "" {
 		// log.Fatal("Error: REDDIT_CLIENT_ID environment variable not set")
-		return SolutionURL{}, fmt.Errorf("REDDIT_CLIENT_ID environment variable not set")
+		fmt.Println("Error: REDDIT_CLIENT_ID environment variable not set")
+		fmt.Println("Enter value: ")
+		fmt.Scanln(&clientID)
+		if clientID == "" {
+			return SolutionURL{}, fmt.Errorf("REDDIT_CLIENT_ID environment variable not set")
+		}
+		os.Setenv("REDDIT_CLIENT_ID", clientID)
 	}
 	clientSecret := os.Getenv("REDDIT_CLIENT_SECRET")
 	if clientSecret == "" {
 		// log.Fatal("Error: REDDIT_CLIENT_SECRET environment variable not set")
-		return SolutionURL{}, fmt.Errorf("REDDIT_CLIENT_SECRET environment variable not set")
+		fmt.Println("Error: REDDIT_CLIENT_SECRET environment variable not set")
+		fmt.Println("Enter value: ")
+		fmt.Scanln(&clientSecret)
+		if clientSecret == "" {
+			return SolutionURL{}, fmt.Errorf("REDDIT_CLIENT_SECRET environment variable not set")
+		}
+		os.Setenv("REDDIT_CLIENT_SECRET", clientSecret)
 	}
 
 	config := &clientcredentials.Config{
@@ -131,15 +154,16 @@ func getSolutionURL(year, day string) (SolutionURL, error) {
 		Data struct {
 			Children []struct {
 				Data struct {
-					Title string `json:"title"`
-					URL   string `json:"url"`
+					Title     string `json:"title"`
+					URL       string `json:"url"`
+					Permalink string `json:"permalink"`
 				} `json:"data"`
 			} `json:"children"`
 		} `json:"data"`
 	}
 
-	searchTerm := fmt.Sprintf(`flair:solution title:"%s day %s`, year, day)
-	resp, err := client.Get(searchURL + "?q=" + url.QueryEscape(searchTerm) + "&sort=new&restrict_sr=on&limit=1000")
+	searchTerm := fmt.Sprintf(`flair:solution title:"%s day %s"`, year, day)
+	resp, err := client.Get(searchURL + "?q=" + url.QueryEscape(searchTerm) + "&sort=new&restrict_sr=on&limit=100")
 	if err != nil {
 		// log.Fatal(err)
 		return SolutionURL{}, err
@@ -155,6 +179,12 @@ func getSolutionURL(year, day string) (SolutionURL, error) {
 	if err != nil {
 		// log.Fatal(err)
 		return SolutionURL{}, err
+	}
+
+	if len(result.Data.Children) == 0 {
+		return SolutionURL{}, fmt.Errorf(
+			"no solution found for year %s, day %s", year, day,
+		)
 	}
 
 	solutionURL := SolutionURL{
