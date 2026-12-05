@@ -18,10 +18,9 @@ function calcFewest(s: string): number {
         if (check === "?") {
           continue;
         }
-        if (curr === "?" && check !== "?") {
+        if (curr === "?") {
           curr = check;
-        }
-        if (curr !== "?" && curr !== check) {
+        } else if (curr !== check) {
           pass = false;
           break;
         }
@@ -41,8 +40,7 @@ function part1(puzzleInput: string[]): number {
 }
 
 function part2(puzzleInput: string[]): number {
-  const megaStr = puzzleInput.join("");
-  return calcFewest(megaStr);
+  return calcFewest(puzzleInput.join(""));
 }
 
 console.log(part1(puzzleInput));
