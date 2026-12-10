@@ -103,7 +103,8 @@ function calculateScore(
   scoreMap: Map<string, number>,
   robots: Robot[],
 ): number {
-  return robots.reduce((a, b) => a + scoreMap.get(b.pos.join(","))!, 0);
+  // return robots.reduce((a, b) => a + scoreMap.get(b.pos.join(","))!, 0);
+  return Math.max(...robots.map((r) => scoreMap.get(r.pos.join(","))!));
 }
 
 function solveRegion2(region: string[]): number {
@@ -143,7 +144,7 @@ function solveRegion2(region: string[]): number {
       }
       stepsMemo.set(memoStr, steps);
       MinHeap.push(queue, [
-        10 * steps + calculateScore(scoreMap, newRobots),
+        2 * steps + calculateScore(scoreMap, newRobots),
         steps,
         newRobots,
       ]);
